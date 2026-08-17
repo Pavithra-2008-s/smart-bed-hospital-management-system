@@ -54,3 +54,37 @@ app.get("/api/beds/available", (req, res) => {
 app.listen(PORT, () => {
     console.log(`Server running on http://localhost:${PORT}`);
 });
+// Update bed status
+app.put("/api/beds/:id", (req, res) => {
+    const bedId = req.params.id;
+    const { status } = req.body;
+
+    const bed = beds.find(b => b.id === bedId);
+
+    if (!bed) {
+        return res.status(404).json({
+            message: "Bed not found"
+        });
+    }
+
+    if (status !== "Available" && status !== "Occupied") {
+        return res.status(400).json({
+            message: "Invalid bed status"
+        });
+    }
+
+    bed.status = status;
+
+    res.json({
+        message: "Bed status updated successfully",
+        bed: bed
+    });
+});// Get available beds
+app.get("/api/beds/available", (req, res) => {
+    const availableBeds = beds.filter(
+        bed => bed.status === "Available"
+    );
+
+    res.json(availableBeds);
+});
+
