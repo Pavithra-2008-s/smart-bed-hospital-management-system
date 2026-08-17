@@ -1,0 +1,28 @@
+services:
+
+  backend:
+    build:
+      context: ./backend
+    container_name: smart-bed-backend
+    ports:
+      - "5000:5000"
+    environment:
+      PORT: 5000
+    networks:
+      - smart-bed-network
+
+  frontend:
+    image: nginx:alpine
+    container_name: smart-bed-frontend
+    ports:
+      - "8080:80"
+    volumes:
+      - ./frontend:/usr/share/nginx/html:ro
+    depends_on:
+      - backend
+    networks:
+      - smart-bed-network
+
+networks:
+  smart-bed-network:
+    driver: bridge
